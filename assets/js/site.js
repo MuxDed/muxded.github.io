@@ -3,14 +3,15 @@
 import fx, { config } from './fx/fx.js';
 import { attachMagnet } from './magnet.js';
 
-// the light is soft, so it renders well under screen resolution: far less GPU work per frame
-config.maxDpr = 0.6;
-// on a narrow screen the text spans the full width, so the light reaches in less and stays dimmer
+// on a narrow screen the text spans the full width, so the light stays a little dimmer behind it
 const narrow = matchMedia('(max-width: 700px)').matches;
+// the loops are fine threads, so they need about one shader pixel per CSS pixel; on a big screen a
+// little under that keeps scrolling smooth, and a phone has few enough pixels to afford full detail
+config.maxDpr = narrow ? 1 : 0.6;
 fx.mount(document.getElementById('leak'), 'coronal-loop', {
   seed: 7,
   params: narrow
-    ? { intensity: 0.55, reach: 0.02, height: 0.12, loops: 0.7, calmX: 0.4, calm: 0.85 }
+    ? { intensity: 0.85, radius: 0.7, reach: 0.07, height: 0.2, loops: 1.1, corona: 0.6, calm: 0.85, calmX: 0.3, calmY: 0.42 }
     : {},
 }).then(attachMagnet);
 

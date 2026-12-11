@@ -22,7 +22,7 @@ A single-page personal site for Mikhail "Mik" Dyuldin that advertises him as **a
 
 ## Positioning
 
-An AI-first backend/payments engineer who turns vague designs into shipped, real-money systems. Proof that a neighbouring profile couldn't copy: led Aer Lingus' Cashless Crew Allowances payout system (Revolut transfers, about 170 a day, projected €20M a year saved) from a thin design to an alarm-free launch; key contributor to Revolut Pay at Aer Lingus (first airline to offer it, now about 30% of online booking payments); introduced spec-driven, AI-assisted delivery (BMAD) to 200+ colleagues.
+An AI-first backend/payments engineer who turns vague designs into shipped, real-money systems. Proof that a neighbouring profile couldn't copy: led Aer Lingus' Cashless Crew Allowances payout system (paying crew by Revolut transfer) from a thin design to an alarm-free launch; key contributor to Revolut Pay at Aer Lingus (first airline to offer it, which Aer Lingus announced publicly); introduced spec-driven, AI-assisted delivery (BMAD) to 200+ colleagues.
 
 ## Operating Context
 
@@ -38,7 +38,7 @@ Contact: email only (mailto: mikhail.dyuldin14@gmail.com). No form, no booking l
 - Single page. No downloadable CV, contact form, photo or dark-mode toggle for now (deliberately left out).
 - Feature: CCA payout system, Revolut Pay, Realex refund connector replacement, PCI Encryption Adapter, talks (Tech Offsite 200+, Warp showcase, Delivery Managers Forum), BMAD and AI-assisted workflow, side projects (games, trading bot research).
 - Confidentiality: no internal code, diagrams, URLs or colleague names. Anonymised narratives and high-level tech only.
-- Attribution: he adopted and championed BMAD (created by Brian Madison), never "built" it. Title at Aer Lingus was Software Engineer II, never "Senior". CCA savings are "projected".
+- Attribution: he adopted and championed BMAD (created by Brian Madison), never "built" it. Title at Aer Lingus was Software Engineer II, never "Senior". Don't publish Aer Lingus internal figures (savings, volumes, payment shares): his employment contract's confidentiality clause continues after he left. Only use what Aer Lingus or its partners have published.
 
 ## Brand Commitments
 

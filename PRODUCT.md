@@ -43,7 +43,7 @@ Contact: email only (mailto: mikhail.dyuldin14@gmail.com). No form, no booking l
 ## Brand Commitments
 
 - Voice: direct, factual, not salesy; facts that imply conclusions rather than stated superlatives. No em-dashes.
-- Visual brief (Dec 2026, replaces the earlier singularity brief): dark, professional, not "too much" personality. One film light leak behind the whole page that switches on like an old TV, text that develops like a photo print, a light CRT chromatic aberration on type and the primary button. Onest type.
+- Visual brief (Dec 2026, replaces the earlier singularity brief): dark, professional, not "too much" personality. One light behind the whole page that switches on like an old TV (a film light leak at first, a magnetic coronal loop since Dec 2026), text that develops like a photo print, a light CRT chromatic aberration on type and the primary button. Onest type.
 - How he wants to come across: honest, detail-oriented, communicative.
 - Copy reads like a real engineer's site: plain first-person sentences (where I worked, what I did), no slogans, tricolons or clever headings. Headline is "I build systems." (deliberately not "payment systems": he doesn't want to be boxed into payments only). Tenure is "nearly five years" (Feb 2022 to Sep 2026). Work entries carry no years.
 

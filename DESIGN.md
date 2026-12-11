@@ -1,6 +1,6 @@
 ---
 name: Mikhail Dyuldin
-description: One dark page lit by a film light leak that switches on like an old TV. Text develops like a print and carries a light CRT colour fringe.
+description: One dark page lit by a coronal loop at the edge of a star, switched on like an old TV. Text develops like a print and carries a light CRT colour fringe.
 colors:
   bg: "#0d0c0b"
   surface: "#161412"
@@ -26,7 +26,9 @@ Designed with Mikhail in December 2026, replacing the Departures Board look. He 
 
 ## World
 
-- **One light for the page.** A film light leak (vendored `assets/js/fx`, effect `film-light-leak`, seed 7) sits in a fixed layer behind everything, so the page never splits into separate sections. It bleeds in from the right edge, and the left side, where the text sits, stays calm. On narrow screens it is dimmer and reaches in less, so text stays readable.
+- **One light for the page.** A coronal loop (vendored `assets/js/fx` runtime, custom effect `coronal-loop`, seed 7) sits in a fixed layer behind everything, so the page never splits into separate sections. The limb of a star comes in from the right edge with arcades of fine glowing threads rising from it, and the left side, where the text sits, stays calm. On narrow screens it is dimmer and reaches in less, so text stays readable.
+- **The loops are a magnetic field.** They are field lines of a 2D potential field from magnetic poles under the surface, computed per pixel in closed form (threads are contours of the flux function; plasma flows along the scalar potential). The defaults in `effect.js` are Mikhail's own tuning. Tune them live with the panel in the gitignored sketch (`.taste-skill/sketches/a4/tune.html`) and copy the result into the defaults.
+- **Cursor magnet.** `assets/js/magnet.js` puts a small softened dipole at the mouse, so the loops bend around the cursor. It eases in and out, is mouse-only, and is off under reduced motion. A coronal mass ejection triggered by tearing a loop exists in the sketch but is not shipped yet.
 - **Old TV switching on.** On load, the light opens from a thin bright line to the full picture (`tv-open`, 950 ms), and its brightness cools over 2.8 s (`tv-cool`). Both animations end with no transform or filter left on the layer.
 - **Text develops like a print.** Each `[data-develop]` block starts faint, blurred, warm and overexposed with a wide colour split, then sharpens (`develop`, 1.5 s). Hero blocks wait for the TV to open (about 1 s). Blocks already on screen at load wait for it too. Later blocks develop when they are 20% on screen, staggered by 160 ms.
 - **CRT chromatic aberration.** A red fringe to the left and a cyan fringe to the right, at three strengths: headline 1.6px, titles and the closing note 1px, body 0.7px. The primary button carries it as a 2px box-shadow split (3px on hover).

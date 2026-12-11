@@ -1,17 +1,18 @@
-// The page's light (a film light leak, rendered once behind everything), the veil that dims it
+// The page's light (a coronal loop at the edge of a star, rendered once behind everything), the veil that dims it
 // as you read down, and the text that develops as it comes on screen.
 import fx, { config } from './fx/fx.js';
+import { attachMagnet } from './magnet.js';
 
 // the light is soft, so it renders well under screen resolution: far less GPU work per frame
 config.maxDpr = 0.6;
 // on a narrow screen the text spans the full width, so the light reaches in less and stays dimmer
 const narrow = matchMedia('(max-width: 700px)').matches;
-fx.mount(document.getElementById('leak'), 'film-light-leak', {
+fx.mount(document.getElementById('leak'), 'coronal-loop', {
   seed: 7,
   params: narrow
-    ? { edge: 0, intensity: 0.5, spread: 0.3, calmX: 0.4, calmY: 0.5, calm: 0.85, grain: 0.03 }
-    : { edge: 0, intensity: 0.85, spread: 0.5, calmX: 0.3, calmY: 0.5, calm: 0.7, grain: 0.03 },
-});
+    ? { intensity: 0.55, reach: 0.02, height: 0.12, loops: 0.7, calmX: 0.4, calm: 0.85 }
+    : {},
+}).then(attachMagnet);
 
 // the light dims a little as you read down; only the veil's opacity changes, once per frame at most
 const veil = document.getElementById('veil');

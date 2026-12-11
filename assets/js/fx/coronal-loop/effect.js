@@ -30,6 +30,9 @@ const params = {
   moss:      { default: 2.35,  min: 0,    max: 4,    step: 0.05 },  // bright footpoints
   cursor:    { default: 0.112, min: -0.15, max: 0.15, step: 0.002 }, // the cursor's own magnet; sign flips it
   cursorSize:{ default: 0.245, min: 0.01, max: 0.3,  step: 0.005 }, // how far the cursor's field spreads
+  disk:      { default: 1.6,  min: 0,    max: 5,    step: 0.01 },  // brightness of the star's face
+  granules:  { default: 0.4,  min: 0,    max: 1,    step: 0.01 },  // contrast of the boiling surface cells
+  spots:     { default: 1,    min: 0,    max: 1.5,  step: 0.01 },  // darkness of the sunspots under the loops
   mx:        { default: -9,   min: -9,   max: 9,    step: 0.0001 }, // cursor position (set by the page)
   my:        { default: -9,   min: -9,   max: 9,    step: 0.0001 },
   cpres:     { default: 0,    min: 0,    max: 1,    step: 0.0001 }, // cursor presence, eased in and out
@@ -70,6 +73,28 @@ vec2 field(vec2 x) {
   float k = u_cursor * u_cpres / (dot(r, r) + u_cursorSize * u_cursorSize);
   f += k * vec2(r.y, r.x);
   return f;
+}
+// granulation: bright convection cells parted by dark lanes (distance to the nearest cell edge, F2 - F1)
+float cells(vec2 p, float t) {
+  vec2 i = floor(p), f = fract(p);
+  float d1 = 8.0, d2 = 8.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 g = vec2(float(x), float(y));
+    vec2 o = fx_hash2(i + g);
+    o = 0.5 + 0.4 * sin(t * 0.25 + FX_TAU * o);              // cells slowly churn
+    float d = length(g + o - f);
+    if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
+  }
+  return d2 - d1;
+}
+// a sunspot: a dark umbra inside a lighter, filamented penumbra. q is the offset from its centre on the
+// star's face, already foreshortened, and r its radius
+float spot(vec2 q, float r) {
+  float d = length(q) / r;
+  float fil = 0.75 + 0.25 * sin(atan(q.y, q.x) * 38.0 + 3.0 * fx_noise(q * 60.0));
+  float pen = (1.0 - smoothstep(0.85, 1.05, d)) * 0.5 * fil;
+  float umb = 1.0 - smoothstep(0.35, 0.5, d);
+  return clamp(pen + umb * 0.45, 0.0, 0.92);
 }
 vec2 flat_(vec2 p, vec2 c) { vec2 rel = p - c; return vec2(atan(rel.y, -rel.x) * u_radius, length(rel) - u_radius); }
 
@@ -130,11 +155,30 @@ void main() {
 
   // the limb: a bright rim, the chromosphere just above it, then a soft, streaky corona
   float above = max(hgt, 0.0);
-  float rim = exp(-above / 0.006) * 2.2;
-  float chromo = exp(-above / 0.025) * 1.0;
-  float corona = exp(-above / 0.11) * u_corona * (0.75 + 0.5 * fx_noise(vec2(th * 9.0 + u_seed * 0.01, above * 3.0 - t * 0.02)));
+  float rim = exp(-abs(hgt) / 0.006) * 2.2;
+  float on = step(0.0, hgt);
+  float chromo = exp(-above / 0.025) * on;
+  float corona = on * exp(-above / 0.11) * u_corona * (0.75 + 0.5 * fx_noise(vec2(th * 9.0 + u_seed * 0.01, above * 3.0 - t * 0.02)));
   float below = max(-hgt, 0.0);
-  float inside = hgt < 0.0 ? (0.8 + 1.5 * exp(-below / 0.02) + 0.35 * fx_fbm(rel * 18.0 + t * 0.03)) : 0.0;
+  // the star's face, in surface coordinates: arc length along the limb, and arc length over the sphere
+  // away from the limb. Cells and spots drawn in those coordinates squash toward the edge on screen,
+  // as they do on the real Sun, which also darkens toward its limb. The granules churn slowly; the
+  // sunspots sit under the two main poles, where the loops are rooted.
+  float inside = 0.0;
+  if (hgt < 0.0) {
+    float rr = length(rel);
+    float phi = acos(clamp(rr / u_radius, 0.0, 1.0));
+    float mu = sin(phi);
+    vec2 sp = vec2(th * u_radius, phi * u_radius);
+    float gran = cells(sp * 48.0, t);
+    float g = mix(1.0, 0.62 + 0.6 * smoothstep(0.0, 0.7, gran), u_granules * smoothstep(0.03, 0.2, mu));
+    float sup = 0.88 + 0.24 * fx_fbm(sp * 10.0 + u_seed * 0.01);
+    float spots = spot(sp - vec2(-u_span + 0.02, 0.3), 0.07);
+    spots = max(spots, spot(sp - vec2(u_span, 0.25), 0.05));
+    spots = max(spots, spot(sp - vec2(u_span + 0.1, 0.3), 0.022));
+    float limbDark = 0.4 + 0.6 * pow(mu, 0.5);
+    inside = u_disk * (1.0 + 1.2 * exp(-below / 0.015)) * limbDark * g * sup * (1.0 - spots * u_spots);
+  }
 
   float br = 1.0 + 0.06 * sin(FX_TAU * t / 13.0) + 0.04 * sin(FX_TAU * t / 21.0 + 1.3);
   float m = fx_calm(uv, vec2(u_calmX, u_calmY), 0.3 + 0.55 * u_calm) * u_calm;

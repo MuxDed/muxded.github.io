@@ -11,7 +11,7 @@ config.maxDpr = narrow ? 1 : 0.6;
 fx.mount(document.getElementById('leak'), 'coronal-loop', {
   seed: 7,
   params: narrow
-    ? { intensity: 0.85, radius: 0.7, reach: 0.07, height: 0.2, loops: 1.1, corona: 0.6, calm: 0.85, calmX: 0.3, calmY: 0.42 }
+    ? { intensity: 0.85, radius: 0.7, reach: 0.07, height: 0.2, loops: 1.1, corona: 0.6, disk: 3.5, calm: 0.85, calmX: 0.3, calmY: 0.42 }
     : {},
 }).then(attachMagnet);
 

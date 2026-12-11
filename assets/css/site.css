@@ -30,7 +30,8 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-
 .skip:focus { top: 12px; }
 
 /* ---- the light: one fixed background for the whole page ---- */
-.bg { position: fixed; inset: 0; z-index: -1; background: var(--bg); overflow: hidden; }
+/* sized to the large viewport, so a phone's address bar showing or hiding never resizes the light */
+.bg { position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; z-index: -1; background: var(--bg); overflow: hidden; }
 .bg__fx { position: absolute; inset: 0; transform-origin: 50% 50%; }
 /* the light dims as you read down: a dark veil that only changes opacity, so scrolling costs no shader work */
 .bg__veil { position: absolute; inset: 0; background: var(--bg); opacity: 0; pointer-events: none; }

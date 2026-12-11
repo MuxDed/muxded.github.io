@@ -26,8 +26,9 @@ Designed with Mikhail in December 2026, replacing the Departures Board look. He 
 
 ## World
 
-- **One light for the page.** A coronal loop (vendored `assets/js/fx` runtime, custom effect `coronal-loop`, seed 7) sits in a fixed layer behind everything, so the page never splits into separate sections. The limb of a star comes in from the right edge with arcades of fine glowing threads rising from it, and the left side, where the text sits, stays calm. On narrow screens it is dimmer and reaches in less, so text stays readable.
+- **One light for the page.** A coronal loop (vendored `assets/js/fx` runtime, custom effect `coronal-loop`, seed 7) sits in a fixed layer behind everything, so the page never splits into separate sections. The limb of a star comes in from the right edge with arcades of fine glowing threads rising from it, and the left side, where the text sits, stays calm. On narrow screens it is a little dimmer and the calm area is stronger, so the text over it stays readable.
 - **The loops are a magnetic field.** They are field lines of a 2D potential field from magnetic poles under the surface, computed per pixel in closed form (threads are contours of the flux function; plasma flows along the scalar potential). The defaults in `effect.js` are Mikhail's own tuning. Tune them live with the panel in the gitignored sketch (`.taste-skill/sketches/a4/tune.html`) and copy the result into the defaults.
+- **The star's face.** Granulation (slowly churning Voronoi cells), limb darkening and sunspots, drawn in surface coordinates so they foreshorten toward the limb. The spots sit under the two main poles, where the loops are rooted. `disk`, `granules` and `spots` tune them.
 - **Cursor magnet.** `assets/js/magnet.js` puts a small softened dipole at the mouse, so the loops bend around the cursor. It eases in and out, is mouse-only, and is off under reduced motion. A coronal mass ejection triggered by tearing a loop exists in the sketch but is not shipped yet.
 - **Old TV switching on.** On load, the light opens from a thin bright line to the full picture (`tv-open`, 950 ms), and its brightness cools over 2.8 s (`tv-cool`). Both animations end with no transform or filter left on the layer.
 - **Text develops like a print.** Each `[data-develop]` block starts faint, blurred, warm and overexposed with a wide colour split, then sharpens (`develop`, 1.5 s). Hero blocks wait for the TV to open (about 1 s). Blocks already on screen at load wait for it too. Later blocks develop when they are 20% on screen, staggered by 160 ms.
@@ -36,7 +37,7 @@ Designed with Mikhail in December 2026, replacing the Departures Board look. He 
 
 ## Performance rules
 
-- The light renders at `maxDpr 0.6`. It is soft, so the lower resolution can't be seen, and this was the fix for jittery scrolling.
+- The light renders at `maxDpr 0.6` on wide screens (the fix for jittery scrolling) and `maxDpr 1` on narrow ones, where the fine threads looked pixelated at 0.6 and a phone has few enough pixels to afford it.
 - Never change shader params on scroll. Use the veil.
 - Animations must end with `filter: none` and `transform: none` so the fixed layer isn't re-filtered every frame.
 

@@ -32,7 +32,9 @@ const params = {
   cursorSize:{ default: 0.245, min: 0.01, max: 0.3,  step: 0.005 }, // how far the cursor's field spreads
   disk:      { default: 1.6,  min: 0,    max: 5,    step: 0.01 },  // brightness of the star's face
   granules:  { default: 0.4,  min: 0,    max: 1,    step: 0.01 },  // contrast of the boiling surface cells
+  granuleSize: { default: 1, min: 0.3, max: 4,    step: 0.05 },  // size of the surface cells
   spots:     { default: 1,    min: 0,    max: 1.5,  step: 0.01 },  // darkness of the sunspots under the loops
+  spotSize:  { default: 1,    min: 0.3,  max: 3,    step: 0.05 },  // size of the sunspots
   mx:        { default: -9,   min: -9,   max: 9,    step: 0.0001 }, // cursor position (set by the page)
   my:        { default: -9,   min: -9,   max: 9,    step: 0.0001 },
   cpres:     { default: 0,    min: 0,    max: 1,    step: 0.0001 }, // cursor presence, eased in and out
@@ -170,12 +172,12 @@ void main() {
     float phi = acos(clamp(rr / u_radius, 0.0, 1.0));
     float mu = sin(phi);
     vec2 sp = vec2(th * u_radius, phi * u_radius);
-    float gran = cells(sp * 48.0, t);
+    float gran = cells(sp * 48.0 / u_granuleSize, t);
     float g = mix(1.0, 0.62 + 0.6 * smoothstep(0.0, 0.7, gran), u_granules * smoothstep(0.03, 0.2, mu));
     float sup = 0.88 + 0.24 * fx_fbm(sp * 10.0 + u_seed * 0.01);
-    float spots = spot(sp - vec2(-u_span + 0.02, 0.3), 0.07);
-    spots = max(spots, spot(sp - vec2(u_span, 0.25), 0.05));
-    spots = max(spots, spot(sp - vec2(u_span + 0.1, 0.3), 0.022));
+    float spots = spot(sp - vec2(-u_span + 0.02, 0.3), 0.07 * u_spotSize);
+    spots = max(spots, spot(sp - vec2(u_span, 0.25), 0.05 * u_spotSize));
+    spots = max(spots, spot(sp - vec2(u_span + 0.1, 0.3), 0.022 * u_spotSize));
     float limbDark = 0.4 + 0.6 * pow(mu, 0.5);
     inside = u_disk * (1.0 + 1.2 * exp(-below / 0.015)) * limbDark * g * sup * (1.0 - spots * u_spots);
   }

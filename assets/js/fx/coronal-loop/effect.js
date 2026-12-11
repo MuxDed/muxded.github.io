@@ -4,7 +4,7 @@
 // plasma flowing along them, and the cursor carries a small magnet of its own (see ../../magnet.js).
 // Written for muxded.github.io on the fx runtime vendored from the design-taste-frontend skill; its
 // colour ramp follows that skill's film-light-leak effect, the page's earlier light.
-import { shader, color, grainCSS } from '../fx.js';
+import { shader, color, grainCSS } from '../fx.js?v=20261211';
 
 const params = {
   intensity: { default: 1.02,  min: 0,    max: 1.6,  step: 0.01 },  // overall exposure

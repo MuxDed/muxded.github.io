@@ -61,3 +61,13 @@ Plain first-person sentences, the way real engineers write their sites. No sloga
 ## Extending
 
 New sections follow the work pattern: a muted label in the left column, content in the right, and `data-develop` on each block. Interactive project demos can sit in the right column as their own blocks.
+
+## Asset versions
+
+GitHub Pages lets browsers cache files for about 10 minutes, so a deploy can take that long to reach someone who visited recently. To make changes show up at once, `site.css`, `site.js`, `magnet.js`, `fx.js` and the coronal-loop effect are loaded with `?v=<version>`. Bump the version in every place it appears whenever any of those files change. `fx.js` must have the same version in `site.js` and in the effect, or the page loads two copies of it. To bump it:
+
+    grep -rl '?v=OLD' index.html privacy.html assets/js | xargs sed -i 's/?v=OLD/?v=NEW/g'
+
+## Legal
+
+`privacy.html` is a short privacy notice: no cookies or tracking, GitHub Pages logs visitor IPs, and emails are used only to reply. The footer names the trademarks the work section mentions and says none of those companies endorse the site.

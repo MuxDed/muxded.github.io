@@ -88,6 +88,18 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-
 .work p { grid-column: 1 / -1; color: var(--muted); max-width: 58ch; }
 .note { grid-column: 2; font-size: clamp(20px, 1.8vw, 24px); line-height: 1.45; letter-spacing: -0.01em; max-width: 34ch; }
 .foot { padding: 0 0 40px; font-size: 14px; color: var(--muted); }
+.foot p + p { margin-top: 6px; max-width: 70ch; }
+.foot a { color: inherit; transition: color 160ms var(--ease-out); }
+.foot a:hover { color: var(--ink); }
+
+/* ---- the privacy page: plain reading column, no light behind it ---- */
+.home { text-decoration: none; }
+.legal .wrap { padding-top: 140px; padding-bottom: 96px; }
+.legal h1 { font-size: clamp(36px, 4.4vw, 56px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; }
+.legal .updated { margin-top: 12px; color: var(--muted); font-size: 15px; }
+.legal h2 { margin-top: 44px; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.legal p { margin-top: 12px; color: var(--muted); max-width: 62ch; }
+.legal a { color: var(--ink); }
 
 /* ---- chromatic aberration on the type ---- */
 h1 { text-shadow: -1.6px 0 rgba(255, 50, 90, 0.6), 1.6px 0 rgba(40, 210, 255, 0.55); }

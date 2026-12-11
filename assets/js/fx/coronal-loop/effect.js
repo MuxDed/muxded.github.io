@@ -7,44 +7,44 @@
 import { shader, color, grainCSS } from '../fx.js';
 
 const params = {
-  intensity: { default: 1.11,  min: 0,    max: 1.6,  step: 0.01 },  // overall exposure
-  radius:    { default: 0.82,  min: 0.5,  max: 2,    step: 0.01 },  // the star's radius, in frame heights
-  reach:     { default: 0.14, min: -0.2, max: 0.5,  step: 0.01 },  // how far the limb comes into the frame
-  loops:     { default: 1.22,    min: 0,    max: 1.5,  step: 0.01 },  // brightness of the loops
-  density:   { default: 1.7,  min: 0.5,  max: 20,   step: 0.1 },   // threads per unit of magnetic flux
-  streams:   { default: 3,  min: 1,    max: 6,    step: 0.1 },   // density of the fine internal streams
-  shear:     { default: 1.3,    min: -2,   max: 2,    step: 0.05 },  // how far the arcade leans
+  intensity: { default: 1.02,  min: 0,    max: 1.6,  step: 0.01 },  // overall exposure
+  radius:    { default: 1.98,  min: 0.5,  max: 2,    step: 0.01 },  // the star's radius, in frame heights
+  reach:     { default: 0.2, min: -0.2, max: 0.5,  step: 0.01 },  // how far the limb comes into the frame
+  loops:     { default: 1.03,    min: 0,    max: 1.5,  step: 0.01 },  // brightness of the loops
+  density:   { default: 1.5,  min: 0.5,  max: 20,   step: 0.1 },   // threads per unit of magnetic flux
+  streams:   { default: 6,  min: 1,    max: 6,    step: 0.1 },   // density of the fine internal streams
+  shear:     { default: 1.15,    min: -2,   max: 2,    step: 0.05 },  // how far the arcade leans
   depth:     { default: 0.045, min: 0.02, max: 0.4,  step: 0.005 }, // how deep the poles sit: deeper gives rounder, smoother loops
   span:      { default: 0.215, min: 0.05, max: 0.6,  step: 0.005 }, // half the distance between the two main poles
   balance:   { default: 0.68, min: 0.3,  max: 1.3,  step: 0.01 },  // strength of the second main pole; below 1 some lines open into a fan
   satellite: { default: 0.47, min: 0,    max: 0.8,  step: 0.01 },  // strength of the smaller pole pair beside the arcade
-  wiggle:    { default: 0.047, min: 0,   max: 0.1,  step: 0.001 }, // how much the strands drift apart and bunch
-  wiggleScale: { default: 12, min: 0.5,   max: 15,   step: 0.1 },   // how quickly that drift changes across strands
-  along:     { default: 2.2,  min: 0,    max: 6,    step: 0.1 },   // how quickly a strand's drift changes along its length
-  bend:      { default: 0.004, min: 0,   max: 0.04, step: 0.001 }, // slow bend of the whole picture
-  width:     { default: 3.05,    min: 0.3,  max: 4,    step: 0.05 },  // thread width
-  streamGlow:{ default: 0.59, min: 0,    max: 1.5,  step: 0.01 },  // brightness of the internal streams
-  knots:     { default: 0.92,  min: 0,    max: 1.5,  step: 0.01 },  // how blobby the plasma flow is
-  cutoff:    { default: 0.55,  min: 0,    max: 6,    step: 0.05 },  // hides weak (outer, open) field lines
-  haze:      { default: 0.55, min: 0,    max: 1,    step: 0.01 },  // soft glow of unresolved threads
-  moss:      { default: 2.35,  min: 0,    max: 4,    step: 0.05 },  // bright footpoints
+  wiggle:    { default: 0.042, min: 0,   max: 0.1,  step: 0.001 }, // how much the strands drift apart and bunch
+  wiggleScale: { default: 10.7, min: 0.5,   max: 15,   step: 0.1 },   // how quickly that drift changes across strands
+  along:     { default: 3.3,  min: 0,    max: 6,    step: 0.1 },   // how quickly a strand's drift changes along its length
+  bend:      { default: 0.012, min: 0,   max: 0.04, step: 0.001 }, // slow bend of the whole picture
+  width:     { default: 4,    min: 0.3,  max: 4,    step: 0.05 },  // thread width
+  streamGlow:{ default: 0.99, min: 0,    max: 1.5,  step: 0.01 },  // brightness of the internal streams
+  knots:     { default: 0.63,  min: 0,    max: 1.5,  step: 0.01 },  // how blobby the plasma flow is
+  cutoff:    { default: 1.15,  min: 0,    max: 6,    step: 0.05 },  // hides weak (outer, open) field lines
+  haze:      { default: 0.59, min: 0,    max: 1,    step: 0.01 },  // soft glow of unresolved threads
+  moss:      { default: 2.4,  min: 0,    max: 4,    step: 0.05 },  // bright footpoints
   cursor:    { default: 0.112, min: -0.15, max: 0.15, step: 0.002 }, // the cursor's own magnet; sign flips it
   cursorSize:{ default: 0.245, min: 0.01, max: 0.3,  step: 0.005 }, // how far the cursor's field spreads
-  disk:      { default: 1.6,  min: 0,    max: 5,    step: 0.01 },  // brightness of the star's face
-  granules:  { default: 0.4,  min: 0,    max: 1,    step: 0.01 },  // contrast of the boiling surface cells
+  disk:      { default: 2.64,  min: 0,    max: 5,    step: 0.01 },  // brightness of the star's face
+  granules:  { default: 0.21,  min: 0,    max: 1,    step: 0.01 },  // contrast of the boiling surface cells
   granuleSize: { default: 1, min: 0.3, max: 4,    step: 0.05 },  // size of the surface cells
-  spots:     { default: 1,    min: 0,    max: 1.5,  step: 0.01 },  // darkness of the sunspots under the loops
-  spotSize:  { default: 1,    min: 0.3,  max: 3,    step: 0.05 },  // size of the sunspots
+  spots:     { default: 0.79,    min: 0,    max: 1.5,  step: 0.01 },  // darkness of the sunspots under the loops
+  spotSize:  { default: 1.05,    min: 0.3,  max: 3,    step: 0.05 },  // size of the sunspots
   mx:        { default: -9,   min: -9,   max: 9,    step: 0.0001 }, // cursor position (set by the page)
   my:        { default: -9,   min: -9,   max: 9,    step: 0.0001 },
   cpres:     { default: 0,    min: 0,    max: 1,    step: 0.0001 }, // cursor presence, eased in and out
-  height:    { default: 0.46, min: 0.1,  max: 0.6,  step: 0.01 },  // tallest loop, in frame heights
-  corona:    { default: 0.8, min: 0,    max: 1.2,  step: 0.01 },  // the soft halo around the limb
-  flow:      { default: 0.85,    min: 0,    max: 3,    step: 0.05 },  // speed of the plasma along the loops
+  height:    { default: 0.49, min: 0.1,  max: 0.6,  step: 0.01 },  // tallest loop, in frame heights
+  corona:    { default: 0.83, min: 0,    max: 1.2,  step: 0.01 },  // the soft halo around the limb
+  flow:      { default: 1.65,    min: 0,    max: 3,    step: 0.05 },  // speed of the plasma along the loops
   grain:     { default: 0.016, min: 0,   max: 0.06, step: 0.002 }, // film grain, kept very light
   calm:      { default: 0.55,  min: 0,    max: 1,    step: 0.01 },  // holds the light back from the text
-  calmX:     { default: 0.47,  min: 0,    max: 1,    step: 0.01 },
-  calmY:     { default: 0.53,  min: 0,    max: 1,    step: 0.01 },
+  calmX:     { default: 0.67,  min: 0,    max: 1,    step: 0.01 },
+  calmY:     { default: 0.48,  min: 0,    max: 1,    step: 0.01 },
 };
 
 const frag = /* glsl */ `

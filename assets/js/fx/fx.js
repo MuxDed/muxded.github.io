@@ -421,6 +421,13 @@ float fx_vnoise(vec2 p) {
   float a = fx_hash(i), b = fx_hash(i + vec2(1.0, 0.0)), c = fx_hash(i + vec2(0.0, 1.0)), d = fx_hash(i + vec2(1.0, 1.0));
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
+// For noise-heavy effects, sample the same gradient function from a tile.
+#ifdef FX_NOISE_TILE
+uniform highp sampler2D u_noiseTile;
+float fx_noise(vec2 p) {
+  return texture(u_noiseTile, p / 128.0 + 0.5 / 1024.0).r * 2.0 - 1.0;
+}
+#else
 // gradient noise, about -0.7..0.7, smooth (quintic)
 vec2 fx_grad(vec2 i) { float a = fx_hash(i) * FX_TAU; return vec2(cos(a), sin(a)); }
 float fx_noise(vec2 p) {
@@ -432,6 +439,7 @@ float fx_noise(vec2 p) {
   float d = dot(fx_grad(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
+#endif
 // three octaves of gradient noise, about -0.8..0.8
 float fx_fbm(vec2 p) {
   float s = fx_noise(p);
@@ -491,6 +499,48 @@ float fx_calm(vec2 uv, vec2 at, float r) {
   return 1.0 - smoothstep(r * 0.35, r, length(d));
 }
 `;
+
+// Bake the WebGL2 gradient lattice at eight samples per cell. Match fx_u32
+// and the seed so the first live frame lines up with the site's poster.
+function bindNoiseTile(gl, seed) {
+  function hash(x) {
+    x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
+    x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
+    return (x ^ (x >>> 16)) >>> 0;
+  }
+  const gx = new Float32Array(128 * 128), gy = new Float32Array(gx.length);
+  const data = new Uint8ClampedArray(1024 * 1024);
+  const fade = Array.from({ length: 8 }, (_, i) => {
+    const t = i / 8;
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  });
+  for (let y = -64; y < 64; y++) {
+    const row = hash(y + 8192 + hash(seed + 1));
+    for (let x = -64; x < 64; x++) {
+      const i = (y & 127) * 128 + (x & 127);
+      const a = hash(x + 8192 + row) * (2 * Math.PI / 4294967295);
+      gx[i] = Math.cos(a);
+      gy[i] = Math.sin(a);
+    }
+  }
+  for (let y = 0; y < 1024; y++) {
+    const v = (y & 7) / 8, fy = fade[y & 7];
+    const row = (y >> 3) * 128, next = (row + 128) % gx.length;
+    for (let x = 0; x < 1024; x++) {
+      const u = (x & 7) / 8, fx = fade[x & 7];
+      const left = x >> 3, right = (left + 1) & 127;
+      const a = gx[row + left] * u + gy[row + left] * v;
+      const b = gx[row + right] * (u - 1) + gy[row + right] * v;
+      const c = gx[next + left] * u + gy[next + left] * (v - 1);
+      const d = gx[next + right] * (u - 1) + gy[next + right] * (v - 1);
+      const value = (a + fx * (b - a)) * (1 - fy) + (c + fx * (d - c)) * fy;
+      data[y * 1024 + x] = (value + 1) * 127.5;
+    }
+  }
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1024, 1024, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(data.buffer));
+}
 
 function glslType(v) {
   if (typeof v === 'number' || typeof v === 'boolean') return 'float';
@@ -621,6 +671,7 @@ export function shader(el, spec) {
   const maxDpr = spec.maxDpr ?? config.maxDpr;
   // released: no WebGL context right now (before the element is first seen, or freed by the budget)
   let canvas = null, gl = null, gl2 = false, prog = null, buf = null, locs = {}, lost = false, released = true;
+  let linking = 0;
   let width = 0, height = 0, dpr = 1, scale = 1, dirty = true, shown = false, fallbackOn = false;
   let custom = {};
   const mouse = [0, 0, 0], mouseTarget = [0, 0, 0];
@@ -642,6 +693,8 @@ export function shader(el, spec) {
   }
 
   function teardown() {
+    cancelAnimationFrame(linking);
+    linking = 0;
     liveGL.delete(inst);
     if (gl && !gl.isContextLost()) {
       try {
@@ -674,8 +727,10 @@ export function shader(el, spec) {
     gl2 = !!gl;
     if (!gl) gl = canvas.getContext('webgl', attrs) || canvas.getContext('experimental-webgl', attrs);
     if (!gl) { canvas = null; return useFallback('no-webgl'); }
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
     try {
-      const fs = head(gl2, paramKeys, custom) + GLSL_LIB + '\n#line 1\n' + spec.frag;
+      const tile = gl2 && spec.noiseTile;
+      const fs = head(gl2, paramKeys, custom) + (tile ? '#define FX_NOISE_TILE\n' : '') + GLSL_LIB + '\n#line 1\n' + spec.frag;
       const v = compile(gl, gl.VERTEX_SHADER, gl2 ? VERT2 : VERT1, 'vertex');
       const f = compile(gl, gl.FRAGMENT_SHADER, fs, 'fragment');
       prog = gl.createProgram();
@@ -683,20 +738,14 @@ export function shader(el, spec) {
       gl.attachShader(prog, f);
       gl.bindAttribLocation(prog, 0, 'a_pos');
       gl.linkProgram(prog);
+      if (tile) bindNoiseTile(gl, seed);
       gl.deleteShader(v);
       gl.deleteShader(f);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('fx: link failed\n' + gl.getProgramInfoLog(prog));
     } catch (err) {
       console.error(err.message);
       teardown();
       return useFallback('shader-error');
     }
-    buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    for (const n of [...BASE_UNIFORMS, ...paramKeys.map(k => 'u_' + k), ...customKeys]) locs[n] = gl.getUniformLocation(prog, n);
     // a lost context (driver reset, or the browser's context limit) gets a fresh canvas when seen again
     const mine = canvas;
     canvas.addEventListener('webglcontextlost', e => {
@@ -717,6 +766,30 @@ export function shader(el, spec) {
     dirty = true;
     liveGL.add(inst);
     enforceBudget(inst);
+
+    // LINK_STATUS and uniform lookups can synchronously stall a cold page.
+    // Let the browser paint while the driver finishes compiling.
+    function finishLink() {
+      linking = 0;
+      if (canvas !== mine || lost || gl.isContextLost()) return;
+      if (parallel && !gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) {
+        linking = requestAnimationFrame(finishLink);
+        return;
+      }
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        console.error('fx: link failed', gl.getProgramInfoLog(prog));
+        teardown();
+        return useFallback('shader-error');
+      }
+      buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      for (const n of [...BASE_UNIFORMS, ...paramKeys.map(k => 'u_' + k), ...customKeys]) locs[n] = gl.getUniformLocation(prog, n);
+      if (!lc.running) lc.redraw();
+    }
+    linking = requestAnimationFrame(finishLink);
   }
 
   function setU(name, v) {
@@ -731,7 +804,7 @@ export function shader(el, spec) {
   function draw(t, dt) {
     if (fallbackOn) return;
     if (released) { if (!lc.visible) return; init(); fit(false); }
-    if (!gl || lost || !prog) return;
+    if (!gl || lost || !prog || linking) return;
     inst.seen = performance.now();
     if (spec.pointer && dt > 0) {
       const k = 1 - Math.exp(-dt * 7);

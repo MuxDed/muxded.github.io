@@ -12,15 +12,27 @@
   <meta property="og:url" content="https://muxded.github.io/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="assets/js/fx/fx.js?v=20261211">
-  <link rel="modulepreload" href="assets/js/fx/coronal-loop/effect.js?v=20261211">
-  <script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('dev-safe')},4000)</script>
-  <link rel="stylesheet" href="assets/css/site.css?v=20261211">
-  <script type="module" src="assets/js/site.js?v=20261211"></script>
+  <script>
+    const root = document.documentElement;
+    root.classList.add('js');
+    setTimeout(() => {
+      if (!root.classList.contains('tv-ready')) root.classList.add('dev-safe');
+    }, 4000);
+  </script>
+  <link rel="stylesheet" href="assets/css/site.css?v=20261212d">
+  <script type="module" src="assets/js/site.js?v=20261212d"></script>
 </head>
 <body>
   <a class="skip" href="#work">Skip to work</a>
-  <div class="bg" aria-hidden="true"><div class="bg__fx" id="leak"></div><div class="bg__veil" id="veil"></div></div>
+  <div class="bg" aria-hidden="true">
+    <div class="bg__fx" id="leak">
+      <picture>
+        <source media="(max-width: 700px)" srcset="assets/corona-mobile.webp">
+        <img src="assets/corona.webp" alt="" fetchpriority="high">
+      </picture>
+    </div>
+    <div class="bg__veil" id="veil"></div>
+  </div>
 
   <header class="top">
     <div class="wrap">
@@ -32,9 +44,9 @@
   <main>
     <section class="hero" aria-labelledby="h-hero">
       <div class="wrap">
-        <h1 id="h-hero" data-develop style="--d:1000ms">I build systems.</h1>
-        <p class="sub" data-develop style="--d:1250ms">I'm Mikhail, a software engineer in Ireland. I spent nearly five years working on payments at Aer Lingus, and now I'm taking on contract work.</p>
-        <div class="actions" data-develop style="--d:1500ms">
+        <h1 id="h-hero" data-develop style="--d:700ms">I build systems.</h1>
+        <p class="sub" data-develop style="--d:900ms">I'm Mikhail, a software engineer in Ireland. I spent nearly five years working on payments at Aer Lingus, and now I'm taking on contract work.</p>
+        <div class="actions" data-develop style="--d:1100ms">
           <a class="btn" href="mailto:mikhail.dyuldin14@gmail.com?subject=Contract%20enquiry">Email me <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           <a class="mail" href="mailto:mikhail.dyuldin14@gmail.com">mikhail.dyuldin14@gmail.com</a>
         </div>
